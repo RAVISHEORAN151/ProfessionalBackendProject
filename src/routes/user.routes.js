@@ -70,14 +70,17 @@ router.route("/cover-image").patch(
     updateCoverImageFiles
 )
 
+router.route("/history").get(
+    verifyJWT,
+    getWatchHistory
+)
+
+
+
 router.route("/c/:username").get( // beacause we use params
     verifyJWT,
     getUserChannelProfile
 )
 
-router.route("/history").get(
-    verifyJWT,
-    getWatchHistory
-)
 
 export default router

@@ -4,6 +4,7 @@ import {User} from "../models/user.model.js"
 import {uploadOnCloudinary, deleteFromCloudinary} from "../utils/cloudinary.js";
 import { ApiResponse } from "../utils/apiResponse.js";
 import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
 
 const generateAccessAndRefreshTokens = async(userId) => {
    try {
@@ -206,6 +207,7 @@ const refreshAccessToken = asyncHandler( async(req,res) => {
     if(!user){
       throw new ApiError(401, "Invalid refresh token");
     }
+    
   
     if(incomingRefreshToken !== user?.refreshToken ){
        throw new ApiError(401, "Refresh token is expired or used");
@@ -213,8 +215,8 @@ const refreshAccessToken = asyncHandler( async(req,res) => {
   
      const options = {
       httpOnly: true,
-      
-      secure: true
+      secure: true, // what the error
+      sameSite: "strict"
     }
   
     const {accessToken, refreshToken: newrefreshToken} = await generateAccessAndRefreshTokens(user._id)
@@ -241,8 +243,17 @@ const refreshAccessToken = asyncHandler( async(req,res) => {
 const changeCurrentPassword = asyncHandler( async(req, res) => {
   const {oldPassword, newPassword} = req.body
 
-  const user = await User.findById(req.user?._id)
-  const isPasswordCorrect = await user.isPasswordCorrect(oldPassword)
+  const user = await User.findById(req.user?._id).select("+password");
+
+  console.log({
+  bodyKeys: Object.keys(req.body ?? {}),
+  oldPasswordType: typeof oldPassword,
+  newPasswordType: typeof newPassword,
+  userFound: Boolean(user),
+  storedPasswordType: typeof user?.password
+});
+
+ const isPasswordCorrect = await user.isPasswordCorrect(oldPassword)
 
   if(!isPasswordCorrect){
      throw new ApiError(400, "Invalid old password") 
@@ -398,7 +409,16 @@ const updateCoverImageFiles = asyncHandler( async(req, res) => {
 
 
 const getUserChannelProfile = asyncHandler( async(req, res) => {
-     const {username} = req.params
+  console.log({
+    originalUrl: req.originalUrl,
+    path: req.path,
+    params: req.params,
+    username: req.params.username,
+    userId: req.user?._id   // optional, useful to confirm JWT worked
+  });   
+  
+  
+  const {username} = req.params
 
      if(!username?.trim()){
        throw new ApiError(400, "username is missing")
@@ -462,6 +482,8 @@ const getUserChannelProfile = asyncHandler( async(req, res) => {
      if(!channel?.length){
       throw new ApiError(404, "channel does not exist");
      }
+
+     
 
      return res
      .status(200)
