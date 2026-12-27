@@ -1,0 +1,27 @@
+.videotube-brand {
+  /* Purple and its light and deep shades */
+  --vt-purple: #6d4aff;
+  --vt-purple-light: #e2d8ff;
+  --vt-purple-deep: #3f1fc4;
+  --vt-purple-night: #100b24;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.videotube-logo {
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.videotube-name {
+  color: var(--vt-purple-light);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.videotube-name span {
+  color: var(--vt-purple);
+}
