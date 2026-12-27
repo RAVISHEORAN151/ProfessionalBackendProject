@@ -29,7 +29,6 @@ const PasswordInput = forwardRef(function PasswordInput(
             error ? "border-[#E5484D] focus:border-[#E5484D] focus:ring-[#E5484D]/20" : ""
           } ${className}`}
         />
-
         <button
           type="button"
           onClick={() => setShow((value) => !value)}

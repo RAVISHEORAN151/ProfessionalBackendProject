@@ -1,27 +1,57 @@
-import { forwardRef, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
-import Input from "./Input";
 
-const PasswordInput = forwardRef(function PasswordInput(props, ref) {
-  const [show, setShow] = useState(false);
+import { forwardRef, useId } from "react";
+import { fieldClass } from "./fieldClass";
+
+const Input = forwardRef(function Input(
+  {
+    label,
+    type = "text",
+    className = "",
+    error,
+    ...props
+  },
+  ref
+) {
+  const id = useId();
 
   return (
-    <Input
-      {...props}
-      ref={ref}
-      type={show ? "text" : "password"}
-      rightElement={
-        <button
-          type="button"
-          onClick={() => setShow((value) => !value)}
-          aria-label={show ? "Hide password" : "Show password"}
-          className="rounded-md p-1.5 text-gray-400 hover:text-white"
+    <div className="flex w-full flex-col gap-2">
+
+      {label && (
+        <label
+          htmlFor={id}
+          className="text-sm font-medium text-gray-200"
         >
-          {show ? <EyeOff size={18} /> : <Eye size={18} />}
-        </button>
-      }
-    />
+          {label}
+        </label>
+      )}
+
+      <input
+        id={id}
+        ref={ref}
+        type={type}
+        aria-invalid={!!error}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className={`
+          ${fieldClass}
+          ${error ? "border-[#E5484D] focus:border-[#E5484D] focus:ring-[#E5484D]/20" : ""}
+          ${className}
+        `}
+        {...props}
+      />
+
+      {error && (
+        <p
+          id={`${id}-error`}
+          role="alert"
+          className="text-xs text-[#E5484D]"
+        >
+          {error}
+        </p>
+      )}
+
+    </div>
   );
 });
 
-export default PasswordInput;
+export default Input;
